@@ -1,7 +1,9 @@
-// app.js - Aha! Academy Mobile App
+// app.js - Aha! Academy Mobile App - Versão Completa
 class AhaApp {
     constructor() {
         this.currentScreen = 'home';
+        this.carouselInterval = null;
+        this.currentCarouselIndex = 0;
         this.init();
     }
 
@@ -9,6 +11,7 @@ class AhaApp {
         this.setupEventListeners();
         this.loadContent();
         this.initializeComponents();
+        this.initializeCarousel();
         this.hideLoading();
     }
 
@@ -48,6 +51,54 @@ class AhaApp {
 
         // Contact form
         document.getElementById('contact-form').addEventListener('submit', (e) => this.handleContactSubmit(e));
+
+        // Carousel controls
+        const carousel = document.getElementById('hero-carousel');
+        if (carousel) {
+            carousel.addEventListener('mouseenter', () => this.pauseCarousel());
+            carousel.addEventListener('mouseleave', () => this.startCarousel());
+        }
+    }
+
+    // Carousel Functions
+    initializeCarousel() {
+        this.carouselItems = document.querySelectorAll('.carousel-item');
+        this.carouselDots = document.querySelectorAll('.carousel-dot');
+        
+        if (this.carouselItems.length > 0) {
+            this.showCarouselItem(0);
+            this.startCarousel();
+        }
+    }
+
+    showCarouselItem(index) {
+        this.carouselItems.forEach(item => item.classList.remove('active'));
+        this.carouselDots.forEach(dot => dot.classList.remove('active'));
+        
+        this.carouselItems[index].classList.add('active');
+        this.carouselDots[index].classList.add('active');
+        this.currentCarouselIndex = index;
+    }
+
+    nextCarousel() {
+        let nextIndex = (this.currentCarouselIndex + 1) % this.carouselItems.length;
+        this.showCarouselItem(nextIndex);
+    }
+
+    startCarousel() {
+        this.stopCarousel();
+        this.carouselInterval = setInterval(() => this.nextCarousel(), 5000);
+    }
+
+    pauseCarousel() {
+        this.stopCarousel();
+    }
+
+    stopCarousel() {
+        if (this.carouselInterval) {
+            clearInterval(this.carouselInterval);
+            this.carouselInterval = null;
+        }
     }
 
     toggleSidebar(show) {
@@ -114,7 +165,7 @@ class AhaApp {
                 description: "Desenvolva habilidades de liderança com base em autoconhecimento e inteligência emocional.",
                 price: "R$ 297",
                 free: false,
-                icon: "fas fa-brain"
+                image: "https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80"
             },
             {
                 id: 2,
@@ -123,7 +174,7 @@ class AhaApp {
                 description: "Aprenda a se comunicar de forma autêntica e empática em todos os contextos.",
                 price: "R$ 197",
                 free: false,
-                icon: "fas fa-comments"
+                image: "https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80"
             },
             {
                 id: 3,
@@ -132,7 +183,7 @@ class AhaApp {
                 description: "Estratégias para liderar processos de transformação organizacional.",
                 price: "R$ 347",
                 free: false,
-                icon: "fas fa-sync-alt"
+                image: "https://images.unsplash.com/photo-1552664688-cf412ec27db2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80"
             },
             {
                 id: 4,
@@ -141,7 +192,7 @@ class AhaApp {
                 description: "Fundamentos da metodologia para inovação e liderança sistêmica.",
                 price: "Gratuito",
                 free: true,
-                icon: "fas fa-chart-line"
+                image: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80"
             },
             {
                 id: 5,
@@ -150,7 +201,7 @@ class AhaApp {
                 description: "Técnicas para construir times de alta performance e colaboração.",
                 price: "R$ 247",
                 free: false,
-                icon: "fas fa-users"
+                image: "https://images.unsplash.com/photo-1559028012-481c04fa702d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80"
             },
             {
                 id: 6,
@@ -159,7 +210,7 @@ class AhaApp {
                 description: "Pratique atenção plena para melhorar foco e reduzir estresse.",
                 price: "Gratuito",
                 free: true,
-                icon: "fas fa-spa"
+                image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80"
             }
         ];
 
@@ -167,7 +218,8 @@ class AhaApp {
         container.innerHTML = courses.map(course => `
             <div class="curso-card" data-category="${course.category}">
                 <div class="curso-image">
-                    <i class="${course.icon}"></i>
+                    <img src="${course.image}" alt="${course.title}" loading="lazy">
+                    ${course.free ? '<div class="curso-badge gratuito">Gratuito</div>' : ''}
                 </div>
                 <div class="curso-content">
                     <div class="curso-category">${this.getCategoryName(course.category)}</div>
@@ -270,19 +322,22 @@ class AhaApp {
                 text: "A Aha! Academy transformou minha forma de liderar. As metodologias são práticas e aplicáveis no dia a dia.",
                 author: "Maria Silva",
                 role: "Gerente de Projetos",
-                company: "Tech Solutions"
+                company: "Tech Solutions",
+                avatar: "https://images.unsplash.com/photo-1494790108755-2616b612b786?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80"
             },
             {
                 text: "Os cursos de comunicação não violenta melhoraram significativamente meus relacionamentos profissionais e pessoais.",
                 author: "João Santos",
                 role: "Coordenador",
-                company: "Educa Brasil"
+                company: "Educa Brasil",
+                avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80"
             },
             {
                 text: "Implementamos os treinamentos em toda a empresa e os resultados em engajamento foram impressionantes.",
                 author: "Ana Costa",
                 role: "Diretora de RH",
-                company: "Inova Corp"
+                company: "Inova Corp",
+                avatar: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80"
             }
         ];
 
@@ -292,7 +347,7 @@ class AhaApp {
                 <p class="testimonial-text">"${testimonial.text}"</p>
                 <div class="testimonial-author">
                     <div class="author-avatar">
-                        <i class="fas fa-user"></i>
+                        <img src="${testimonial.avatar}" alt="${testimonial.author}">
                     </div>
                     <div class="author-info">
                         <h4>${testimonial.author}</h4>
@@ -308,23 +363,58 @@ class AhaApp {
             {
                 title: "Módulo 1: Fundamentos",
                 lessons: [
-                    { title: "Introdução à Liderança Consciente", duration: "15min", video: "" },
-                    { title: "Autoconhecimento e Liderança", duration: "20min", video: "" }
+                    { 
+                        title: "Introdução à Liderança Consciente", 
+                        duration: "15min", 
+                        video: "https://www.youtube.com/embed/6C_-ICGrcPU",
+                        description: "Conceitos fundamentais da liderança consciente e seus impactos na gestão de equipes."
+                    },
+                    { 
+                        title: "Autoconhecimento e Liderança", 
+                        duration: "20min", 
+                        video: "https://www.youtube.com/embed/6C_-ICGrcPU",
+                        description: "Como o autoconhecimento é a base para uma liderança eficaz e transformadora."
+                    }
                 ]
             },
             {
                 title: "Módulo 2: Práticas",
                 lessons: [
-                    { title: "Escuta Ativa", duration: "18min", video: "" },
-                    { title: "Feedback Construtivo", duration: "22min", video: "" }
+                    { 
+                        title: "Escuta Ativa", 
+                        duration: "18min", 
+                        video: "https://www.youtube.com/embed/6C_-ICGrcPU",
+                        description: "Técnicas para desenvolver a escuta ativa e melhorar a comunicação com a equipe."
+                    },
+                    { 
+                        title: "Feedback Construtivo", 
+                        duration: "22min", 
+                        video: "https://www.youtube.com/embed/6C_-ICGrcPU",
+                        description: "Como dar e receber feedback de maneira construtiva e produtiva."
+                    }
                 ]
             },
             {
                 title: "Módulo 3: Aplicação",
                 lessons: [
-                    { title: "Comunicação Empática", duration: "25min", video: "" },
-                    { title: "Resolução de Conflitos", duration: "20min", video: "" },
-                    { title: "Liderança em Tempos de Mudança", duration: "30min", video: "" }
+                    { 
+                        title: "Comunicação Empática", 
+                        duration: "25min", 
+                        video: "https://www.youtube.com/embed/6C_-ICGrcPU",
+                        description: "Desenvolvendo a empatia na comunicação para criar conexões mais autênticas."
+                    },
+                    { 
+                        title: "Resolução de Conflitos", 
+                        duration: "20min", 
+                        video: "https://www.youtube.com/embed/6C_-ICGrcPU",
+                        description: "Estratégias para mediar e resolver conflitos de forma pacífica e eficaz."
+                    },
+                    { 
+                        title: "Liderança em Tempos de Mudança", 
+                        duration: "30min", 
+                        video: "https://www.youtube.com/embed/6C_-ICGrcPU",
+                        description: "Como liderar equipes durante processos de transformação e adaptação."
+                    }
                 ]
             }
         ];
@@ -334,8 +424,8 @@ class AhaApp {
             <li class="module-section">
                 <div class="module-title">${module.title}</div>
                 <ul>
-                    ${module.lessons.map(lesson => `
-                        <li class="module-item" data-video="${lesson.video}">
+                    ${module.lessons.map((lesson, index) => `
+                        <li class="module-item" data-video="${lesson.video}" data-description="${lesson.description}">
                             <div class="module-title">${lesson.title}</div>
                             <div class="module-duration">${lesson.duration}</div>
                         </li>
@@ -351,19 +441,38 @@ class AhaApp {
                 item.classList.add('active');
                 
                 const title = item.querySelector('.module-title').textContent;
-                this.showLesson(title);
+                const video = item.getAttribute('data-video');
+                const description = item.getAttribute('data-description');
+                this.showLesson(title, video, description);
             });
         });
+
+        // Auto-select first lesson
+        const firstLesson = document.querySelector('.module-item');
+        if (firstLesson) {
+            firstLesson.click();
+        }
     }
 
-    showLesson(title) {
+    showLesson(title, videoUrl, description) {
         document.getElementById('video-placeholder').style.display = 'none';
         document.getElementById('video-player').style.display = 'block';
         document.getElementById('lesson-actions').style.display = 'flex';
         
+        // Update YouTube video
+        const videoContainer = document.getElementById('youtube-video');
+        videoContainer.innerHTML = `
+            <iframe 
+                src="${videoUrl}" 
+                title="${title}"
+                frameborder="0" 
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                allowfullscreen>
+            </iframe>
+        `;
+        
         document.getElementById('lesson-title').textContent = title;
-        document.getElementById('lesson-description').textContent = 
-            `Esta aula aborda os principais conceitos e práticas de ${title.toLowerCase()}. Assista ao vídeo e complete os exercícios para consolidar seu aprendizado.`;
+        document.getElementById('lesson-description').textContent = description;
     }
 
     initializeStats() {
@@ -411,15 +520,17 @@ class AhaApp {
     }
 
     initializeComponents() {
-        // Initialize Video.js if needed
-        if (typeof videojs !== 'undefined') {
-            videojs('lesson-video');
-        }
-        
         // Handle browser back/forward
         window.addEventListener('popstate', (e) => {
             if (e.state && e.state.screen) {
                 this.navigateTo(e.state.screen);
+            }
+        });
+
+        // Initialize plan buttons
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.plano-card .btn')) {
+                this.navigateTo('planos');
             }
         });
     }
